@@ -19,6 +19,7 @@ interface SidebarProps {
   };
   mobileOpen: boolean;
   onCloseMobile: () => void;
+  backendMode?: 'server' | 'local';
 }
 
 const NAV_ITEMS: Array<{
@@ -38,6 +39,7 @@ export function Sidebar({
   counts,
   mobileOpen,
   onCloseMobile,
+  backendMode = 'server',
 }: SidebarProps) {
   const handleSelect = (id: NavSection) => {
     onSelectSection(id);
@@ -112,9 +114,13 @@ export function Sidebar({
       </nav>
 
       <div className="border-t border-slate-200 px-5 py-4">
-        <p className="text-xs font-medium text-slate-700">Mode Kontrol</p>
+        <p className="text-xs font-medium text-slate-700">
+          {backendMode === 'local' ? 'Mode Lokal Browser' : 'Mode Kontrol'}
+        </p>
         <p className="mt-1 text-xs leading-relaxed text-slate-500">
-          Simulasi interaktif aktif. Hubungkan Agen Lokal di menu Agen & Panduan untuk mengendalikan PC nyata di jaringan Anda.
+          {backendMode === 'local'
+            ? 'Data disimpan di browser ini (hosting statis tanpa backend API). Jalankan server Node untuk koneksi Agen Lokal nyata.'
+            : 'Simulasi interaktif aktif. Hubungkan Agen Lokal di menu Agen & Panduan untuk mengendalikan PC nyata di jaringan Anda.'}
         </p>
       </div>
     </div>

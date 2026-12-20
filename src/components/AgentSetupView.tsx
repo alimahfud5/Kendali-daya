@@ -10,12 +10,18 @@ import {
 interface AgentSetupViewProps {
   devices: ComputerDevice[];
   settings: AppSettings;
+  backendMode?: 'server' | 'local';
   onSaveSettings: (next: Partial<AppSettings>) => Promise<void>;
 }
 
 type ScriptTab = 'windows' | 'linux' | 'bridge';
 
-export function AgentSetupView({ devices, settings, onSaveSettings }: AgentSetupViewProps) {
+export function AgentSetupView({
+  devices,
+  settings,
+  backendMode = 'server',
+  onSaveSettings,
+}: AgentSetupViewProps) {
   const [tab, setTab] = useState<ScriptTab>('windows');
   const [selectedDeviceId, setSelectedDeviceId] = useState<string>(devices[0]?.id || '');
   const [copied, setCopied] = useState(false);
@@ -187,7 +193,14 @@ export function AgentSetupView({ devices, settings, onSaveSettings }: AgentSetup
             </p>
           </div>
           <span className="text-xs text-slate-500">
-            UDP LAN Server: <strong className="text-slate-800">{settings.lanWolEnabled ? 'Aktif' : 'Nonaktif (Cloud)'}</strong>
+            Backend API:{' '}
+            <strong className="text-slate-800">
+              {backendMode === 'local'
+                ? 'Lokal Browser (Statis)'
+                : settings.lanWolEnabled
+                ? 'Aktif (UDP LAN)'
+                : 'Aktif (Cloud)'}
+            </strong>
           </span>
         </div>
 

@@ -8,6 +8,14 @@ import type {
   ScheduleDay,
 } from '../shared/types';
 import type { DeviceFormInput } from '../shared/validation';
+import { localStoreApi } from './localStore';
+import {
+  BackendUnavailableError,
+  isValidBootstrapPayload,
+  parseJsonResponse,
+} from './responseGuard';
+
+export type BackendMode = 'server' | 'local';
 
 export interface BootstrapResponse {
   devices: ComputerDevice[];
@@ -15,75 +23,142 @@ export interface BootstrapResponse {
   logs: ActivityLogEntry[];
   settings: AppSettings;
   summary: DashboardSummary;
+  backendMode: BackendMode;
+}
+
+let activeMode: BackendMode = 'server';
+
+export function getBackendMode(): BackendMode {
+  return activeMode;
 }
 
 async function requestJson<T>(url: string, options?: RequestInit): Promise<T> {
-  const res = await fetch(url, {
-    headers: {
-      'Content-Type': 'application/json',
-      ...(options?.headers || {}),
-    },
-    ...options,
-  });
-  const payload = await res.json().catch(() => ({}));
-  if (!res.ok) {
-    const err = new Error(payload?.error || `Permintaan gagal (${res.status})`) as Error & {
-      fields?: Record<string, string>;
-      status?: number;
-    };
-    err.fields = payload?.fields;
-    err.status = res.status;
+  let res: Response;
+  try {
+    res = await fetch(url, {
+      headers: {
+        'Content-Type': 'application/json',
+        ...(options?.headers || {}),
+      },
+      ...options,
+    });
+  } catch {
+    throw new BackendUnavailableError('Tidak dapat terhubung ke server API.', 'network');
+  }
+  return parseJsonResponse<T>(res);
+}
+
+async function withFallback<T>(
+  serverCall: () => Promise<T>,
+  localCall: () => Promise<T>
+): Promise<T> {
+  if (activeMode === 'local') {
+    return localCall();
+  }
+  try {
+    return await serverCall();
+  } catch (err) {
+    if (err instanceof BackendUnavailableError) {
+      activeMode = 'local';
+      return localCall();
+    }
     throw err;
   }
-  return payload as T;
 }
 
 export const api = {
-  bootstrap: () => requestJson<BootstrapResponse>('/api/bootstrap'),
+  bootstrap: async (): Promise<BootstrapResponse> => {
+    if (activeMode === 'local') {
+      const localData = await localStoreApi.bootstrap();
+      return { ...localData, backendMode: 'local' };
+    }
+    try {
+      const payload = await requestJson<unknown>('/api/bootstrap');
+      if (!isValidBootstrapPayload(payload)) {
+        throw new BackendUnavailableError(
+          'Struktur data /api/bootstrap tidak valid.',
+          'invalid_payload'
+        );
+      }
+      activeMode = 'server';
+      return { ...payload, backendMode: 'server' };
+    } catch (err) {
+      if (err instanceof BackendUnavailableError) {
+        activeMode = 'local';
+        const localData = await localStoreApi.bootstrap();
+        return { ...localData, backendMode: 'local' };
+      }
+      throw err;
+    }
+  },
 
   createDevice: (input: DeviceFormInput) =>
-    requestJson<{ device: ComputerDevice }>('/api/devices', {
-      method: 'POST',
-      body: JSON.stringify(input),
-    }),
+    withFallback(
+      () =>
+        requestJson<{ device: ComputerDevice }>('/api/devices', {
+          method: 'POST',
+          body: JSON.stringify(input),
+        }),
+      () => localStoreApi.createDevice(input)
+    ),
 
   updateDevice: (id: string, input: Partial<DeviceFormInput>) =>
-    requestJson<{ device: ComputerDevice }>(`/api/devices/${encodeURIComponent(id)}`, {
-      method: 'PATCH',
-      body: JSON.stringify(input),
-    }),
+    withFallback(
+      () =>
+        requestJson<{ device: ComputerDevice }>(`/api/devices/${encodeURIComponent(id)}`, {
+          method: 'PATCH',
+          body: JSON.stringify(input),
+        }),
+      () => localStoreApi.updateDevice(id, input)
+    ),
 
   deleteDevice: (id: string) =>
-    requestJson<{ ok: boolean; id: string }>(`/api/devices/${encodeURIComponent(id)}`, {
-      method: 'DELETE',
-    }),
+    withFallback(
+      () =>
+        requestJson<{ ok: boolean; id: string }>(`/api/devices/${encodeURIComponent(id)}`, {
+          method: 'DELETE',
+        }),
+      () => localStoreApi.deleteDevice(id)
+    ),
 
   sendPowerAction: (id: string, action: PowerAction, delaySeconds = 0) =>
-    requestJson<{
-      ok: boolean;
-      device: ComputerDevice;
-      log: ActivityLogEntry;
-      magicPacketHex?: string;
-    }>(`/api/devices/${encodeURIComponent(id)}/power`, {
-      method: 'POST',
-      body: JSON.stringify({ action, delaySeconds }),
-    }),
+    withFallback(
+      () =>
+        requestJson<{
+          ok: boolean;
+          device: ComputerDevice;
+          log: ActivityLogEntry;
+          magicPacketHex?: string;
+        }>(`/api/devices/${encodeURIComponent(id)}/power`, {
+          method: 'POST',
+          body: JSON.stringify({ action, delaySeconds }),
+        }),
+      () => localStoreApi.sendPowerAction(id, action, delaySeconds)
+    ),
 
   sendBatchPowerAction: (deviceIds: string[], action: PowerAction, delaySeconds = 0) =>
-    requestJson<{
-      ok: boolean;
-      succeeded: number;
-      failed: number;
-      devices: ComputerDevice[];
-    }>('/api/devices/batch-power', {
-      method: 'POST',
-      body: JSON.stringify({ deviceIds, action, delaySeconds }),
-    }),
+    withFallback(
+      () =>
+        requestJson<{
+          ok: boolean;
+          succeeded: number;
+          failed: number;
+          devices: ComputerDevice[];
+        }>('/api/devices/batch-power', {
+          method: 'POST',
+          body: JSON.stringify({ deviceIds, action, delaySeconds }),
+        }),
+      () => localStoreApi.sendBatchPowerAction(deviceIds, action, delaySeconds)
+    ),
 
   generateAgentToken: (id: string) =>
-    requestJson<{ token: string; preview: string; device: ComputerDevice }>(
-      `/api/devices/${encodeURIComponent(id)}/agent-token`,
-      { method: 'POST' }
+    withFallback(
+      () =>
+        requestJson<{ token: string; preview: string; device: ComputerDevice }>(
+          `/api/devices/${encodeURIComponent(id)}/agent-token`,
+          { method: 'POST' }
+        ),
+      () => localStoreApi.generateAgentToken(id)
     ),
 
   createSchedule: (input: {
@@ -94,30 +169,50 @@ export const api = {
     targetType: 'all' | 'group' | 'device';
     targetValue: string;
   }) =>
-    requestJson<{ schedule: PowerSchedule }>('/api/schedules', {
-      method: 'POST',
-      body: JSON.stringify(input),
-    }),
+    withFallback(
+      () =>
+        requestJson<{ schedule: PowerSchedule }>('/api/schedules', {
+          method: 'POST',
+          body: JSON.stringify(input),
+        }),
+      () => localStoreApi.createSchedule(input)
+    ),
 
   toggleSchedule: (id: string, enabled: boolean) =>
-    requestJson<{ schedule: PowerSchedule }>(`/api/schedules/${encodeURIComponent(id)}`, {
-      method: 'PATCH',
-      body: JSON.stringify({ enabled }),
-    }),
+    withFallback(
+      () =>
+        requestJson<{ schedule: PowerSchedule }>(`/api/schedules/${encodeURIComponent(id)}`, {
+          method: 'PATCH',
+          body: JSON.stringify({ enabled }),
+        }),
+      () => localStoreApi.toggleSchedule(id, enabled)
+    ),
 
   deleteSchedule: (id: string) =>
-    requestJson<{ ok: boolean; id: string }>(`/api/schedules/${encodeURIComponent(id)}`, {
-      method: 'DELETE',
-    }),
+    withFallback(
+      () =>
+        requestJson<{ ok: boolean; id: string }>(`/api/schedules/${encodeURIComponent(id)}`, {
+          method: 'DELETE',
+        }),
+      () => localStoreApi.deleteSchedule(id)
+    ),
 
   clearLogs: () =>
-    requestJson<{ ok: boolean }>('/api/logs', {
-      method: 'DELETE',
-    }),
+    withFallback(
+      () =>
+        requestJson<{ ok: boolean }>('/api/logs', {
+          method: 'DELETE',
+        }),
+      () => localStoreApi.clearLogs()
+    ),
 
   updateSettings: (settings: Partial<AppSettings>) =>
-    requestJson<{ settings: AppSettings }>('/api/settings', {
-      method: 'PATCH',
-      body: JSON.stringify(settings),
-    }),
+    withFallback(
+      () =>
+        requestJson<{ settings: AppSettings }>('/api/settings', {
+          method: 'PATCH',
+          body: JSON.stringify(settings),
+        }),
+      () => localStoreApi.updateSettings(settings)
+    ),
 };

@@ -20,7 +20,7 @@ import type {
 } from './shared/types';
 import { computeDashboardSummary, getPowerActionLabel } from './shared/validation';
 import type { DeviceFormInput } from './shared/validation';
-import { api } from './lib/api';
+import { api, type BackendMode } from './lib/api';
 import { Sidebar, type NavSection } from './components/Sidebar';
 import { DeviceTable } from './components/DeviceTable';
 import { DeviceGrid } from './components/DeviceGrid';
@@ -68,6 +68,7 @@ export default function App() {
   const [schedules, setSchedules] = useState<PowerSchedule[]>([]);
   const [logs, setLogs] = useState<ActivityLogEntry[]>([]);
   const [settings, setSettings] = useState<AppSettings>(DEFAULT_SETTINGS);
+  const [backendMode, setBackendMode] = useState<BackendMode>('server');
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
 
@@ -100,10 +101,15 @@ export default function App() {
     if (!silent) setLoading(true);
     try {
       const data = await api.bootstrap();
-      setDevices(data.devices);
-      setSchedules(data.schedules);
-      setLogs(data.logs);
-      setSettings(data.settings);
+      setDevices(Array.isArray(data?.devices) ? data.devices : []);
+      setSchedules(Array.isArray(data?.schedules) ? data.schedules : []);
+      setLogs(Array.isArray(data?.logs) ? data.logs : []);
+      setSettings(
+        data?.settings && typeof data.settings === 'object'
+          ? { ...DEFAULT_SETTINGS, ...data.settings }
+          : DEFAULT_SETTINGS
+      );
+      setBackendMode(data?.backendMode === 'local' ? 'local' : 'server');
       setLoadError(null);
     } catch (err) {
       if (!silent) {
@@ -367,6 +373,7 @@ export default function App() {
         }}
         mobileOpen={mobileNavOpen}
         onCloseMobile={() => setMobileNavOpen(false)}
+        backendMode={backendMode}
       />
 
       <div className="lg:pl-64 flex min-h-screen flex-col">
@@ -685,6 +692,7 @@ export default function App() {
             <AgentSetupView
               devices={devices}
               settings={settings}
+              backendMode={backendMode}
               onSaveSettings={handleSaveSettings}
             />
           )}
