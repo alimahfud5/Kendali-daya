@@ -256,65 +256,113 @@ export function SchedulesView({
           </p>
         </div>
       ) : (
-        <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
-          <table className="w-full min-w-[640px] border-collapse text-left text-sm">
-            <thead>
-              <tr className="border-b border-slate-200 text-xs font-medium text-slate-500">
-                <th className="py-3 pl-5 pr-3">Nama Jadwal</th>
-                <th className="py-3 px-3">Aksi</th>
-                <th className="py-3 px-3">Waktu</th>
-                <th className="py-3 px-3">Hari</th>
-                <th className="py-3 px-3">Target</th>
-                <th className="py-3 pl-3 pr-5 text-right">Status</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100">
-              {schedules.map((sch) => (
-                <tr key={sch.id} className="hover:bg-slate-50/70">
-                  <td className="py-3.5 pl-5 pr-3 font-medium text-slate-900">{sch.name}</td>
-                  <td className="py-3.5 px-3 text-xs text-slate-700">
-                    {getPowerActionLabel(sch.action)}
-                  </td>
-                  <td className="py-3.5 px-3 font-mono text-xs font-medium text-slate-900 tabular-nums">
-                    {sch.time}
-                  </td>
-                  <td className="py-3.5 px-3 text-xs text-slate-600">
-                    {sch.days.join(', ')}
-                  </td>
-                  <td className="py-3.5 px-3 text-xs text-slate-600">{formatTarget(sch)}</td>
-                  <td className="py-3.5 pl-3 pr-5">
-                    <div className="flex items-center justify-end gap-3">
-                      <button
-                        type="button"
-                        role="switch"
-                        aria-checked={sch.enabled}
-                        aria-label={`Aktifkan jadwal ${sch.name}`}
-                        onClick={() => onToggleSchedule(sch.id, !sch.enabled)}
-                        className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors ${
-                          sch.enabled ? 'bg-slate-900' : 'bg-slate-200'
-                        }`}
-                      >
-                        <span
-                          className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow transition-transform ${
-                            sch.enabled ? 'translate-x-5' : 'translate-x-0'
-                          }`}
-                        />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => onDeleteSchedule(sch.id)}
-                        aria-label={`Hapus jadwal ${sch.name}`}
-                        className="flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 hover:bg-red-50 hover:text-red-700"
-                      >
-                        <Trash2 className="h-4 w-4" aria-hidden="true" />
-                      </button>
-                    </div>
-                  </td>
+        <>
+          <div className="hidden md:block overflow-x-auto rounded-xl border border-slate-200 bg-white">
+            <table className="w-full border-collapse text-left text-sm">
+              <thead>
+                <tr className="border-b border-slate-200 text-xs font-medium text-slate-500">
+                  <th className="py-3 pl-5 pr-3">Nama Jadwal</th>
+                  <th className="py-3 px-3">Aksi</th>
+                  <th className="py-3 px-3">Waktu</th>
+                  <th className="py-3 px-3">Hari</th>
+                  <th className="py-3 px-3">Target</th>
+                  <th className="py-3 pl-3 pr-5 text-right">Status</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {schedules.map((sch) => (
+                  <tr key={sch.id} className="hover:bg-slate-50/70">
+                    <td className="py-3.5 pl-5 pr-3 font-medium text-slate-900">{sch.name}</td>
+                    <td className="py-3.5 px-3 text-xs text-slate-700 whitespace-nowrap">
+                      {getPowerActionLabel(sch.action)}
+                    </td>
+                    <td className="py-3.5 px-3 font-mono text-xs font-medium text-slate-900 tabular-nums whitespace-nowrap">
+                      {sch.time}
+                    </td>
+                    <td className="py-3.5 px-3 text-xs text-slate-600">
+                      {sch.days.join(', ')}
+                    </td>
+                    <td className="py-3.5 px-3 text-xs text-slate-600">{formatTarget(sch)}</td>
+                    <td className="py-3.5 pl-3 pr-5">
+                      <div className="flex items-center justify-end gap-3">
+                        <button
+                          type="button"
+                          role="switch"
+                          aria-checked={sch.enabled}
+                          aria-label={`Aktifkan jadwal ${sch.name}`}
+                          onClick={() => onToggleSchedule(sch.id, !sch.enabled)}
+                          className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors ${
+                            sch.enabled ? 'bg-slate-900' : 'bg-slate-200'
+                          }`}
+                        >
+                          <span
+                            className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow transition-transform ${
+                              sch.enabled ? 'translate-x-5' : 'translate-x-0'
+                            }`}
+                          />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => onDeleteSchedule(sch.id)}
+                          aria-label={`Hapus jadwal ${sch.name}`}
+                          className="flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 hover:bg-red-50 hover:text-red-700"
+                        >
+                          <Trash2 className="h-4 w-4" aria-hidden="true" />
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
+          <div className="md:hidden space-y-3">
+            {schedules.map((sch) => (
+              <div key={sch.id} className="rounded-xl border border-slate-200 bg-white p-4">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <div className="font-semibold text-sm text-slate-900">{sch.name}</div>
+                    <div className="mt-1 text-xs text-slate-500">
+                      <span>{getPowerActionLabel(sch.action)}</span>
+                      <span className="mx-1.5" aria-hidden="true">·</span>
+                      <span className="font-mono font-medium text-slate-800 tabular-nums">{sch.time}</span>
+                      <span className="mx-1.5" aria-hidden="true">·</span>
+                      <span>{formatTarget(sch)}</span>
+                    </div>
+                    <div className="mt-1 text-xs text-slate-400">{sch.days.join(', ')}</div>
+                  </div>
+                  <div className="flex items-center gap-2 shrink-0">
+                    <button
+                      type="button"
+                      role="switch"
+                      aria-checked={sch.enabled}
+                      aria-label={`Aktifkan jadwal ${sch.name}`}
+                      onClick={() => onToggleSchedule(sch.id, !sch.enabled)}
+                      className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors ${
+                        sch.enabled ? 'bg-slate-900' : 'bg-slate-200'
+                      }`}
+                    >
+                      <span
+                        className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow transition-transform ${
+                          sch.enabled ? 'translate-x-5' : 'translate-x-0'
+                        }`}
+                      />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => onDeleteSchedule(sch.id)}
+                      aria-label={`Hapus jadwal ${sch.name}`}
+                      className="flex h-9 w-9 items-center justify-center rounded-lg text-slate-400 hover:bg-red-50 hover:text-red-700"
+                    >
+                      <Trash2 className="h-4 w-4" aria-hidden="true" />
+                    </button>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </>
       )}
     </div>
   );

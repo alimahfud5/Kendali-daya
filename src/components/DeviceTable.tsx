@@ -79,16 +79,16 @@ export function DeviceTable({
                   />
                 </td>
 
-                <td className="py-3.5 px-3 align-middle">
+                <td className="py-3.5 px-3 align-middle min-w-[180px]">
                   <button
                     type="button"
                     onClick={() => onOpenDetail(device)}
                     className="group text-left focus-visible:outline-2 rounded"
                   >
-                    <div className="font-semibold text-slate-900 group-hover:underline">
+                    <div className="font-semibold text-slate-900 group-hover:underline whitespace-nowrap">
                       {device.name}
                     </div>
-                    <div className="mt-0.5 text-xs text-slate-500">
+                    <div className="mt-0.5 text-xs text-slate-500 whitespace-nowrap">
                       <span className="font-mono">{device.hostname}</span>
                       <span className="mx-1.5" aria-hidden="true">·</span>
                       <span>{device.group}</span>

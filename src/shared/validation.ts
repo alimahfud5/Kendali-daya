@@ -1,5 +1,5 @@
-import type { ComputerDevice, DashboardSummary, DeviceGroup, OperatingSystem, PowerAction, PowerState } from './types';
-import { isValidIpv4, isValidWolPort, normalizeMacAddress } from './wol';
+import type { ComputerDevice, DashboardSummary, DeviceGroup, OperatingSystem, PowerAction, PowerState } from './types.ts';
+import { isValidIpv4, isValidWolPort, normalizeMacAddress } from './wol.ts';
 
 export interface DeviceFormInput {
   name: string;

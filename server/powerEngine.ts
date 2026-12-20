@@ -1,9 +1,9 @@
 import dgram from 'node:dgram';
 import crypto from 'node:crypto';
-import type { ActivityLogEntry, PowerAction, PowerState, QueuedAgentCommand } from '../src/shared/types.js';
-import { buildMagicPacketBytes, formatMagicPacketHex } from '../src/shared/wol.js';
-import { canPerformAction } from '../src/shared/validation.js';
-import { store, toPublicDevice, type StoredDevice } from './store.js';
+import type { ActivityLogEntry, PowerAction, PowerState, QueuedAgentCommand } from '../src/shared/types.ts';
+import { buildMagicPacketBytes, formatMagicPacketHex } from '../src/shared/wol.ts';
+import { canPerformAction } from '../src/shared/validation.ts';
+import { store, toPublicDevice, type StoredDevice } from './store.ts';
 
 const pendingTimers = new Map<string, NodeJS.Timeout>();
 

@@ -117,65 +117,109 @@ export function ActivityLogView({ logs, onClearLogs }: ActivityLogViewProps) {
           </p>
         </div>
       ) : (
-        <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
-          <table className="w-full min-w-[720px] border-collapse text-left text-sm">
-            <thead>
-              <tr className="border-b border-slate-200 text-xs font-medium text-slate-500">
-                <th className="py-3 pl-5 pr-3">Waktu</th>
-                <th className="py-3 px-3">Perangkat</th>
-                <th className="py-3 px-3">Perintah</th>
-                <th className="py-3 px-3">Mode</th>
-                <th className="py-3 px-3">Status</th>
-                <th className="py-3 pl-3 pr-5">Keterangan</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100 text-xs">
-              {filtered.map((entry) => {
-                const actionLabel =
-                  ACTION_LABELS[entry.action] ?? getPowerActionLabel(entry.action as Parameters<typeof getPowerActionLabel>[0]);
-                const statusColor =
-                  entry.status === 'berhasil'
-                    ? 'text-emerald-700'
-                    : entry.status === 'gagal'
-                    ? 'text-red-700'
-                    : entry.status === 'dibatalkan'
-                    ? 'text-slate-500'
-                    : 'text-amber-700';
+        <>
+          <div className="hidden md:block overflow-x-auto rounded-xl border border-slate-200 bg-white">
+            <table className="w-full border-collapse text-left text-sm">
+              <thead>
+                <tr className="border-b border-slate-200 text-xs font-medium text-slate-500">
+                  <th className="py-3 pl-5 pr-3">Waktu</th>
+                  <th className="py-3 px-3">Perangkat</th>
+                  <th className="py-3 px-3">Perintah</th>
+                  <th className="py-3 px-3">Mode</th>
+                  <th className="py-3 px-3">Status</th>
+                  <th className="py-3 pl-3 pr-5">Keterangan</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100 text-xs">
+                {filtered.map((entry) => {
+                  const actionLabel =
+                    ACTION_LABELS[entry.action] ?? getPowerActionLabel(entry.action as Parameters<typeof getPowerActionLabel>[0]);
+                  const statusColor =
+                    entry.status === 'berhasil'
+                      ? 'text-emerald-700'
+                      : entry.status === 'gagal'
+                      ? 'text-red-700'
+                      : entry.status === 'dibatalkan'
+                      ? 'text-slate-500'
+                      : 'text-amber-700';
 
-                return (
-                  <tr key={entry.id} className="hover:bg-slate-50/70">
-                    <td className="py-3 pl-5 pr-3 font-mono text-slate-500 tabular-nums whitespace-nowrap">
+                  return (
+                    <tr key={entry.id} className="hover:bg-slate-50/70">
+                      <td className="py-3 pl-5 pr-3 font-mono text-slate-500 tabular-nums whitespace-nowrap">
+                        {new Date(entry.createdAt).toLocaleString('id-ID', {
+                          day: '2-digit',
+                          month: 'short',
+                          hour: '2-digit',
+                          minute: '2-digit',
+                        })}
+                      </td>
+                      <td className="py-3 px-3 font-medium text-slate-900 whitespace-nowrap">
+                        {entry.deviceName}
+                      </td>
+                      <td className="py-3 px-3 text-slate-700 whitespace-nowrap">{actionLabel}</td>
+                      <td className="py-3 px-3 text-slate-500 whitespace-nowrap">
+                        {MODE_LABELS[entry.mode] ?? entry.mode}
+                      </td>
+                      <td className={`py-3 px-3 font-medium capitalize whitespace-nowrap ${statusColor}`}>
+                        {entry.status}
+                      </td>
+                      <td className="py-3 pl-3 pr-5 text-slate-600">
+                        <div>{entry.message}</div>
+                        {entry.magicPacketHex && (
+                          <div className="mt-1 font-mono text-[11px] text-slate-400">
+                            {entry.magicPacketHex}…
+                          </div>
+                        )}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+
+          <div className="md:hidden space-y-2.5">
+            {filtered.map((entry) => {
+              const actionLabel =
+                ACTION_LABELS[entry.action] ?? getPowerActionLabel(entry.action as Parameters<typeof getPowerActionLabel>[0]);
+              const statusColor =
+                entry.status === 'berhasil'
+                  ? 'text-emerald-700'
+                  : entry.status === 'gagal'
+                  ? 'text-red-700'
+                  : entry.status === 'dibatalkan'
+                  ? 'text-slate-500'
+                  : 'text-amber-700';
+
+              return (
+                <div key={entry.id} className="rounded-xl border border-slate-200 bg-white p-4 text-xs space-y-1.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-semibold text-slate-900 truncate">{entry.deviceName}</span>
+                    <span className="font-mono text-[11px] text-slate-400 tabular-nums shrink-0">
                       {new Date(entry.createdAt).toLocaleString('id-ID', {
                         day: '2-digit',
                         month: 'short',
                         hour: '2-digit',
                         minute: '2-digit',
                       })}
-                    </td>
-                    <td className="py-3 px-3 font-medium text-slate-900 whitespace-nowrap">
-                      {entry.deviceName}
-                    </td>
-                    <td className="py-3 px-3 text-slate-700 whitespace-nowrap">{actionLabel}</td>
-                    <td className="py-3 px-3 text-slate-500 whitespace-nowrap">
-                      {MODE_LABELS[entry.mode] ?? entry.mode}
-                    </td>
-                    <td className={`py-3 px-3 font-medium capitalize whitespace-nowrap ${statusColor}`}>
-                      {entry.status}
-                    </td>
-                    <td className="py-3 pl-3 pr-5 text-slate-600">
-                      <div>{entry.message}</div>
-                      {entry.magicPacketHex && (
-                        <div className="mt-1 font-mono text-[11px] text-slate-400">
-                          {entry.magicPacketHex}…
-                        </div>
-                      )}
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
+                    </span>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-slate-500">
+                    <span className="font-medium text-slate-700">{actionLabel}</span>
+                    <span aria-hidden="true">·</span>
+                    <span>{MODE_LABELS[entry.mode] ?? entry.mode}</span>
+                    <span aria-hidden="true">·</span>
+                    <span className={`font-medium capitalize ${statusColor}`}>{entry.status}</span>
+                  </div>
+                  <p className="text-slate-600 leading-relaxed">{entry.message}</p>
+                  {entry.magicPacketHex && (
+                    <p className="font-mono text-[11px] text-slate-400 break-all">{entry.magicPacketHex}…</p>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </>
       )}
     </div>
   );

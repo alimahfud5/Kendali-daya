@@ -461,7 +461,7 @@ export default function App() {
                       type="search"
                       value={searchQuery}
                       onChange={(e) => setSearchQuery(e.target.value)}
-                      placeholder="Cari nama, IP, MAC, atau lokasi…"
+                      placeholder="Cari nama, IP, atau MAC…"
                       aria-label="Cari komputer"
                       className="w-full rounded-lg border border-slate-300 bg-white py-2 pl-9 pr-3 text-sm text-slate-900 focus:border-slate-900 focus:outline-none min-h-[40px]"
                     />
@@ -506,7 +506,7 @@ export default function App() {
                     ))}
                   </select>
 
-                  <div className="hidden md:flex items-center rounded-lg border border-slate-300 bg-white p-0.5">
+                  <div className="hidden xl:flex items-center rounded-lg border border-slate-300 bg-white p-0.5">
                     <button
                       type="button"
                       onClick={() => setViewMode('table')}
@@ -632,7 +632,7 @@ export default function App() {
                 </div>
               ) : viewMode === 'table' ? (
                 <>
-                  <div className="hidden md:block">
+                  <div className="hidden xl:block">
                     <DeviceTable
                       devices={filteredDevices}
                       selectedIds={selectedIds}
@@ -643,7 +643,7 @@ export default function App() {
                       onQuickAction={handleQuickAction}
                     />
                   </div>
-                  <div className="md:hidden">
+                  <div className="xl:hidden">
                     <DeviceGrid
                       devices={filteredDevices}
                       selectedIds={selectedIds}

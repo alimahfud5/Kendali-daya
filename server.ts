@@ -3,21 +3,20 @@ import path from 'node:path';
 import fs from 'node:fs';
 import crypto from 'node:crypto';
 import dotenv from 'dotenv';
-import { createServer as createViteServer } from 'vite';
-import type { PowerAction, PowerSchedule, ScheduleDay } from './src/shared/types.js';
+import type { PowerAction, PowerSchedule, ScheduleDay } from './src/shared/types.ts';
 import {
   computeDashboardSummary,
   isValidScheduleTime,
   validateDeviceInput,
-} from './src/shared/validation.js';
-import { buildMagicPacketBytes, formatMagicPacketHex } from './src/shared/wol.js';
+} from './src/shared/validation.ts';
+import { buildMagicPacketBytes, formatMagicPacketHex } from './src/shared/wol.ts';
 import {
   createAgentToken,
   store,
   toPublicDevice,
   verifyAgentToken,
-} from './server/store.js';
-import { executePowerAction, findDeviceByAgentToken } from './server/powerEngine.js';
+} from './server/store.ts';
+import { executePowerAction, findDeviceByAgentToken } from './server/powerEngine.ts';
 
 dotenv.config();
 
@@ -451,6 +450,7 @@ async function startServer() {
       res.sendFile(path.join(distDir, 'index.html'));
     });
   } else {
+    const { createServer: createViteServer } = await import('vite');
     const vite = await createViteServer({
       server: { middlewareMode: true },
       appType: 'spa',

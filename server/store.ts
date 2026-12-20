@@ -7,7 +7,7 @@ import type {
   ComputerDevice,
   PowerSchedule,
   QueuedAgentCommand,
-} from '../src/shared/types.js';
+} from '../src/shared/types.ts';
 
 export interface StoredDevice extends ComputerDevice {
   agentTokenHash: string | null;
