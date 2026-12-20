@@ -1,0 +1,6 @@
+{
+  "name": "KendaliDaya",
+  "description": "Konsol pengendali daya komputer jarak jauh untuk menghidupkan (Wake-on-LAN), mematikan, memulai ulang, menjadwalkan daya, dan mengelola agen lokal.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
